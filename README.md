@@ -29,7 +29,17 @@ The resulting GitHub Release includes one JSON manifest for each successfully pu
 
 ## Use the image
 
-For an ECS self-managed EC2 capacity provider, create a launch template that uses the published AMI and enables Nitro Enclaves. Configure the ECS cluster name at boot using ECS user data (`ECS_CLUSTER=my-cluster` in `/etc/ecs/ecs.config`), then attach the Auto Scaling group to an ECS EC2 capacity provider. You also operate the Firecracker sandbox launcher, guest images, networking, resource accounting, and sandbox lifecycle. This does not make ECS place every task in a Nitro Sandbox automatically.
+### In the EC2 console
+
+1. Switch to a Region with a published AMI and open **EC2 → Launch instance**.
+2. Under **Application and OS Images**, choose **Community AMIs** and search for the regional AMI ID in the release manifest (or `roslaan001-ecs-ec2-nitro-sandbox`).
+3. Select an enclave-capable EC2 instance type with enough memory for the ECS agent, tasks, and sandbox memory pool.
+4. In **Advanced details**, enable **Nitro Enclave**. The AMI selection does not enable this instance setting.
+5. Configure your VPC, security groups, IAM instance profile, and other instance settings, then launch.
+
+For ECS cluster registration, set the cluster name in `/etc/ecs/ecs.config`, for example `ECS_CLUSTER=my-cluster`. For a production or autoscaling capacity provider, create a launch template with this AMI and `EnclaveOptions.Enabled = true`, use that launch template for an Auto Scaling group, then attach the group as an ECS EC2 capacity provider. Keep IMDSv2 enabled and use an IMDS response hop limit suitable for containers.
+
+The AMI provides the ECS host and Nitro Sandbox components. You still operate the Firecracker sandbox launcher, guest images, networking, resource accounting, and sandbox lifecycle. Ordinary ECS tasks can run on the host; this does not make ECS place every task in a Nitro Sandbox automatically.
 
 For native ECS Nitro Sandbox tasks, use the existing [ECS Nitro Sandboxes module](https://github.com/Roslaan001/terraform-aws-ecs-nitro-sandboxes) with ECS Managed Instances.
 
