@@ -1,0 +1,138 @@
+name: Build and publish ECS EC2 AMI
+
+on:
+  workflow_dispatch:
+    inputs:
+      aws_role_arn:
+        description: IAM role ARN trusted for GitHub Actions OIDC
+        required: true
+        type: string
+      aws_region:
+        description: Region in which Packer builds the source AMI
+        required: true
+        default: eu-west-2
+        type: string
+      target_regions:
+        description: Comma-separated Regions, or all-enabled for every enabled commercial Region
+        required: true
+        default: all-enabled
+        type: string
+      build_subnet_id:
+        description: Subnet ID with outbound HTTPS access for the temporary Packer instance
+        required: true
+        type: string
+      architecture:
+        description: AMI architecture
+        required: true
+        default: x86_64
+        type: choice
+        options:
+          - x86_64
+          - arm64
+      sandbox_memory_pool_gib:
+        description: Memory reserved for Nitro Sandboxes at boot
+        required: true
+        default: "4"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "4"
+          - "8"
+          - "16"
+      publish_public:
+        description: Share each resulting AMI for launch by all AWS accounts
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: ecs-ec2-nitro-sandbox-ami
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ inputs.aws_role_arn }}
+          aws-region: ${{ inputs.aws_region }}
+          role-session-name: ECSNitroSandboxAMI-${{ github.run_id }}
+
+      - name: Set up Packer
+        uses: hashicorp/setup-packer@v3.4.0
+        with:
+          version: 1.16.3
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install --yes jq
+
+      - name: Find runner IP for temporary SSH access
+        id: runner
+        run: echo "cidr=$(curl --fail --silent --show-error https://checkip.amazonaws.com | tr -d '\r\n')/32" >> "${GITHUB_OUTPUT}"
+
+      - name: Build ECS EC2 AMI
+        id: build
+        env:
+          AWS_REGION: ${{ inputs.aws_region }}
+          ARCH: ${{ inputs.architecture }}
+          BUILD_SUBNET_ID: ${{ inputs.build_subnet_id }}
+          BUILD_SOURCE_CIDR: ${{ steps.runner.outputs.cidr }}
+          SANDBOX_MEMORY_POOL_GIB: ${{ inputs.sandbox_memory_pool_gib }}
+        run: |
+          set -euo pipefail
+          export AMI_VERSION="$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
+          ./scripts/build-ami.sh | tee build.log
+          ami_id="$(sed -n 's/^AMI_ID=//p' build.log | tail -n 1)"
+          manifest="$(sed -n 's/^MANIFEST=//p' build.log | tail -n 1)"
+          test -n "${ami_id}"
+          test -f "${manifest}"
+          echo "ami_id=${ami_id}" >> "${GITHUB_OUTPUT}"
+          echo "manifest=${manifest}" >> "${GITHUB_OUTPUT}"
+
+      - name: Copy and share AMI in target Regions
+        id: publish
+        env:
+          AWS_REGION: ${{ inputs.aws_region }}
+          SOURCE_REGION: ${{ inputs.aws_region }}
+          SOURCE_MANIFEST: ${{ steps.build.outputs.manifest }}
+          TARGET_REGIONS: ${{ inputs.target_regions }}
+          PUBLISH_PUBLIC: ${{ inputs.publish_public }}
+        run: |
+          set -euo pipefail
+          ./scripts/publish-regions.sh | tee publish.log
+          manifests="$(sed -n 's/^MANIFEST=//p' publish.log | paste -sd ' ' -)"
+          test -n "${manifests}"
+          echo "manifest_paths=${manifests}" >> "${GITHUB_OUTPUT}"
+
+      - name: Commit regional AMI manifests and create release
+        env:
+          AMI_ID: ${{ steps.build.outputs.ami_id }}
+          ARCH: ${{ inputs.architecture }}
+          PUBLISH_PUBLIC: ${{ inputs.publish_public }}
+          MANIFEST_PATHS: ${{ steps.publish.outputs.manifest_paths }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          read -r -a manifests <<< "${MANIFEST_PATHS}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${manifests[@]}"
+          git commit -m "Publish ECS EC2 Nitro Sandbox AMIs"
+          git push
+          release_tag="ecs-ec2-ami-${ARCH}-$(date -u +%Y%m%d%H%M%S)-${GITHUB_RUN_ID}"
+          printf 'Regional ECS EC2 AMI manifests (public: %s):\n\n' "${PUBLISH_PUBLIC}" > release-notes.md
+          for manifest in "${manifests[@]}"; do
+            printf -- '- `%s`: `%s`\n' "$(jq -r '.region' "${manifest}")" "$(jq -r '.ami_id' "${manifest}")" >> release-notes.md
+          done
+          gh release create "${release_tag}" "${manifests[@]}" --title "ECS EC2 Nitro Sandbox AMI ${ARCH}" --notes-file release-notes.md

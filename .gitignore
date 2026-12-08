@@ -1,0 +1,6 @@
+.terraform/
+build/
+packer_cache/
+*.log
+*.tmp
+*.swp
