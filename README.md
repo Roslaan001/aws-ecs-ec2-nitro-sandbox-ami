@@ -25,7 +25,7 @@ The workflow uses GitHub OIDC to assume an AWS role. It launches a temporary bui
 
 Run **Build and publish ECS EC2 AMI** from the Actions tab. Provide the role ARN, build Region, build subnet, target Regions (or `all-enabled`), architecture, memory-pool size, and public-sharing choice. The role must be trusted for this repository's GitHub OIDC subject and allow public SSM parameter reads, EC2 image building and copies, tagging, and image launch-permission changes. Public sharing also requires inspecting and temporarily changing EC2 image block-public-access settings in target Regions.
 
-The resulting GitHub Release has one JSON manifest per Region and includes the regional AMI IDs. Select the ID matching your Region and architecture.
+The resulting GitHub Release includes one JSON manifest for each successfully published Region and the regional AMI IDs. If an AWS Region's EC2 endpoint is unavailable, the workflow skips it and lists it in the release notes. Select the ID matching your Region and architecture.
 
 ## Use the image
 

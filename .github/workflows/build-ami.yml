@@ -112,8 +112,10 @@ jobs:
           set -euo pipefail
           ./scripts/publish-regions.sh | tee publish.log
           manifests="$(sed -n 's/^MANIFEST=//p' publish.log | paste -sd ' ' -)"
+          skipped_regions="$(sed -n 's/^SKIPPED_REGION=//p' publish.log | paste -sd ', ' -)"
           test -n "${manifests}"
           echo "manifest_paths=${manifests}" >> "${GITHUB_OUTPUT}"
+          echo "skipped_regions=${skipped_regions}" >> "${GITHUB_OUTPUT}"
 
       - name: Commit regional AMI manifests and create release
         env:
@@ -121,6 +123,7 @@ jobs:
           ARCH: ${{ inputs.architecture }}
           PUBLISH_PUBLIC: ${{ inputs.publish_public }}
           MANIFEST_PATHS: ${{ steps.publish.outputs.manifest_paths }}
+          SKIPPED_REGIONS: ${{ steps.publish.outputs.skipped_regions }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -135,4 +138,7 @@ jobs:
           for manifest in "${manifests[@]}"; do
             printf -- '- `%s`: `%s`\n' "$(jq -r '.region' "${manifest}")" "$(jq -r '.ami_id' "${manifest}")" >> release-notes.md
           done
+          if [[ -n "${SKIPPED_REGIONS}" ]]; then
+            printf "%s\n" "" "Skipped Regions with unavailable EC2 endpoints: ${SKIPPED_REGIONS}" >> release-notes.md
+          fi
           gh release create "${release_tag}" "${manifests[@]}" --title "ECS EC2 Nitro Sandbox AMI ${ARCH}" --notes-file release-notes.md
