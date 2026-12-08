@@ -8,7 +8,8 @@
   "source_ami_id": "ami-015455655dd9cf04d",
   "firecracker_version": "1.18.0",
   "sandbox_memory_pool_gib": 4,
-  "public": false,
+  "public": true,
   "encrypted": false,
-  "built_at": "2026-12-08T08:18:07Z"
+  "built_at": "2026-12-08T08:18:07Z",
+  "published_at": "2026-12-08T08:54:20Z"
 }
