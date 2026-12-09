@@ -64,6 +64,69 @@ For native ECS Nitro Sandbox tasks, use the existing [ECS Nitro Sandboxes module
 
 For the parent requirements, supported instance types, networking, guest-image preparation, and sandbox lifecycle responsibilities, see [Run Nitro Sandboxes with Firecracker](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/nitro-sandboxes-run-firecracker.html).
 
+### With Terraform
+
+Pin your Region's AMI ID from the table above (or look it up with `data "aws_ami"` filtering `name = "Roslaan-ECS-EC2-Nitro-Sandbox-AL2023-x86_64-*"`):
+
+```hcl
+resource "aws_launch_template" "ecs_nitro" {
+  name_prefix   = "ecs-nitro-sandbox-"
+  image_id      = "ami-0df7bde2715d9183a" # eu-west-2 (replace for your Region)
+  instance_type = "m8i.xlarge"            # enclave-capable x86_64 instance
+
+  enclave_options {
+    enabled = true
+  }
+
+  iam_instance_profile {
+    arn = aws_iam_instance_profile.ecs_node.arn
+  }
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+  }
+
+  user_data = base64encode(<<-EOF
+    #!/bin/bash
+    echo "ECS_CLUSTER=${aws_ecs_cluster.this.name}" >> /etc/ecs/ecs.config
+  EOF
+  )
+}
+
+resource "aws_autoscaling_group" "ecs_nitro" {
+  vpc_zone_identifier = var.subnet_ids
+  min_size            = 1
+  max_size            = 3
+  desired_capacity    = 1
+
+  launch_template {
+    id      = aws_launch_template.ecs_nitro.id
+    version = "$Latest"
+  }
+}
+
+resource "aws_ecs_capacity_provider" "ecs_nitro" {
+  name = "ecs-nitro-sandbox"
+
+  auto_scaling_group_provider {
+    auto_scaling_group_arn = aws_autoscaling_group.ecs_nitro.arn
+  }
+}
+```
+
+### Other IaC tools and AWS SDKs
+
+All IaC tools and AWS SDKs configure the same EC2 launch template and Auto Scaling group settings:
+
+| Tool | Nitro Enclaves setting | Key notes |
+| --- | --- | --- |
+| **AWS CDK** | `LaunchTemplate` / `CfnLaunchTemplate` with `enclaveOptions: { enabled: true }` | Pass `machineImage: MachineImage.genericLinux({ '<region>': '<ami-id>' })` and write `ECS_CLUSTER=<name>` to `/etc/ecs/ecs.config` in user data. |
+| **Pulumi** | `aws.ec2.LaunchTemplate` with `enclaveOptions: { enabled: true }` | Attach to `aws.autoscaling.Group` and `aws.ecs.CapacityProvider` with IMDSv2 hop limit `2`. |
+| **CloudFormation** | `AWS::EC2::LaunchTemplate` with `EnclaveOptions: { Enabled: true }` | Reference from `AWS::AutoScaling::AutoScalingGroup` and `AWS::ECS::CapacityProvider`; set `ECS_CLUSTER` in `UserData`. |
+| **AWS SDKs** (`boto3`, JS, Go) | `create_launch_template` / `run_instances` with `EnclaveOptions={'Enabled': True}` | Include an ECS instance profile, `MetadataOptions` with IMDSv2, and `ECS_CLUSTER` in base64 `UserData`. |
+
 ## Image contents
 
 - AWS ECS-optimized AL2023 source AMI for x86_64 or arm64
