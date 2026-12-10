@@ -1,0 +1,230 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Creates an EC2 Launch Template pre-configured with the published ECS-optimized AL2023
+  Nitro Sandbox parent AMI (x86_64 or arm64 Graviton), Nitro Enclaves enabled, and IMDSv2
+  with container hop limit 2.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label:
+          default: Compute Configuration
+        Parameters:
+          - Architecture
+          - InstanceType
+          - RootVolumeSizeGiB
+      - Label:
+          default: ECS & Launch Template Configuration
+        Parameters:
+          - LaunchTemplateName
+          - EcsClusterName
+          - IamInstanceProfileName
+          - KeyName
+
+Parameters:
+  Architecture:
+    Type: String
+    Default: amd64
+    AllowedValues:
+      - amd64
+      - arm64
+    Description: CPU architecture for the ECS on EC2 Nitro Sandbox AMI (amd64 = x86_64, arm64 = AWS Graviton).
+  InstanceType:
+    Type: String
+    Default: ''
+    Description: >-
+      Optional enclave-capable EC2 instance type. Leave blank to use the default
+      (m8i.xlarge for x86_64, m8g.xlarge for arm64).
+  RootVolumeSizeGiB:
+    Type: Number
+    Default: 30
+    MinValue: 30
+    Description: Root gp3 EBS volume size in GiB.
+  LaunchTemplateName:
+    Type: String
+    Default: ecs-ec2-nitro-sandbox
+    Description: Name for the EC2 Launch Template.
+  EcsClusterName:
+    Type: String
+    Default: ''
+    Description: >-
+      Optional ECS cluster name to write to /etc/ecs/ecs.config via user data.
+  IamInstanceProfileName:
+    Type: String
+    Default: ''
+    Description: Optional ECS container instance IAM instance profile name.
+  KeyName:
+    Type: String
+    Default: ''
+    Description: Optional EC2 key pair name for SSH access.
+
+Conditions:
+  UseDefaultInstanceType: !Equals [!Ref InstanceType, '']
+  HasEcsClusterName: !Not [!Equals [!Ref EcsClusterName, '']]
+  HasIamInstanceProfile: !Not [!Equals [!Ref IamInstanceProfileName, '']]
+  HasKeyName: !Not [!Equals [!Ref KeyName, '']]
+
+Mappings:
+  DefaultInstanceTypeMap:
+    amd64:
+      InstanceType: m8i.xlarge
+    arm64:
+      InstanceType: m8g.xlarge
+  RegionAmiMap:
+    af-south-1:
+      amd64: ami-0f4ee02e2d085504a
+      arm64: ami-0acd3b0c6264bf4f5
+    ap-east-1:
+      amd64: ami-01388d6be8394a332
+      arm64: ami-051fe1303a573a9ab
+    ap-east-2:
+      amd64: ami-0ae78e8c3c994b11c
+      arm64: ami-078fa646c71b8f222
+    ap-northeast-1:
+      amd64: ami-0012e40e8f852c2bf
+      arm64: ami-0a5ec5f7e63cbe5d4
+    ap-northeast-2:
+      amd64: ami-05dc075d29562e5fb
+      arm64: ami-0c585f564b92d4037
+    ap-northeast-3:
+      amd64: ami-0935f3ebe2c032c14
+      arm64: ami-0e9ebd020a082a188
+    ap-south-1:
+      amd64: ami-00d1426eae64421a6
+      arm64: ami-09964376cc5875ff0
+    ap-south-2:
+      amd64: ami-0f7ffae25211c71af
+      arm64: ami-087efd7e14e0f48b5
+    ap-southeast-1:
+      amd64: ami-082b9bd14d76dae6e
+      arm64: ami-01a14b6e8746e1a7d
+    ap-southeast-2:
+      amd64: ami-04cde28a49a4ee4b1
+      arm64: ami-0ecd227599366d680
+    ap-southeast-3:
+      amd64: ami-0718b61c59ff3e3e4
+      arm64: ami-0cc5b8aa7acbad1b7
+    ap-southeast-4:
+      amd64: ami-02c2ebd62bf5d3ac5
+      arm64: ami-08f3e88bd18350880
+    ap-southeast-5:
+      amd64: ami-0ca87ddfbf5f3ad7e
+      arm64: ami-0e770f794087b2e12
+    ap-southeast-6:
+      amd64: ami-045fa7f007283d5de
+      arm64: ami-0967dc68121e13bef
+    ap-southeast-7:
+      amd64: ami-0dab5e9e8a06a8099
+      arm64: ami-08671232abfe7cc5b
+    ca-central-1:
+      amd64: ami-0b6837d879b0aea09
+      arm64: ami-016abf4717d99b6cc
+    ca-west-1:
+      amd64: ami-077712e5f68ae30f4
+      arm64: ami-0809772e48e7a6504
+    eu-central-1:
+      amd64: ami-05da1cef36f3d2678
+      arm64: ami-0d8093d8e4a166310
+    eu-central-2:
+      amd64: ami-08a852884d55af210
+      arm64: ami-0b31259fa98fa788c
+    eu-north-1:
+      amd64: ami-0e9b3d3e30fb4f8e9
+      arm64: ami-028b52cef5483f6ce
+    eu-south-1:
+      amd64: ami-03370149f45e1a096
+      arm64: ami-082c2d1040e397b4f
+    eu-south-2:
+      amd64: ami-047d328e92a9f52e7
+      arm64: ami-0c36e960ffe734e86
+    eu-west-1:
+      amd64: ami-07fbc305109997ccc
+      arm64: ami-0b447e6663638d1e3
+    eu-west-2:
+      amd64: ami-0df7bde2715d9183a
+      arm64: ami-0c9d531258c461a7f
+    eu-west-3:
+      amd64: ami-0ff0dfa7d302cc1ff
+      arm64: ami-0f92a8fc08d381306
+    il-central-1:
+      amd64: ami-041a23b0b313687d9
+      arm64: ami-0ab2d1693613e43c0
+    me-central-1:
+      amd64: ami-0ff6452fc8b9055cc
+      arm64: ami-0ca3d4f9dd2bf2516
+    mx-central-1:
+      amd64: ami-02e2e26c225c69c2b
+      arm64: ami-0ad858333e98b6b14
+    sa-east-1:
+      amd64: ami-0ce3297871a785225
+      arm64: ami-0ec42b7cc82b7ddc1
+    us-east-1:
+      amd64: ami-0d71cebea46d4f603
+      arm64: ami-0ca721b014f4b38e8
+    us-east-2:
+      amd64: ami-075e9aeb8a62ba73c
+      arm64: ami-06665c0049ed5a721
+    us-west-1:
+      amd64: ami-0dfa2899ba1db84d6
+      arm64: ami-039fc6d348f74f4cd
+    us-west-2:
+      amd64: ami-0c5a236882db2161f
+      arm64: ami-014f682133697d30a
+
+Resources:
+  EcsNitroSandboxLaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: !Ref LaunchTemplateName
+      VersionDescription: ECS on EC2 Nitro Sandbox parent AMI with Nitro Enclaves enabled
+      LaunchTemplateData:
+        ImageId: !FindInMap [RegionAmiMap, !Ref 'AWS::Region', !Ref Architecture]
+        InstanceType: !If
+          - UseDefaultInstanceType
+          - !FindInMap [DefaultInstanceTypeMap, !Ref Architecture, InstanceType]
+          - !Ref InstanceType
+        EnclaveOptions:
+          Enabled: true
+        MetadataOptions:
+          HttpEndpoint: enabled
+          HttpTokens: required
+          HttpPutResponseHopLimit: 2
+        KeyName: !If [HasKeyName, !Ref KeyName, !Ref 'AWS::NoValue']
+        IamInstanceProfile: !If
+          - HasIamInstanceProfile
+          - Name: !Ref IamInstanceProfileName
+          - !Ref 'AWS::NoValue'
+        UserData: !If
+          - HasEcsClusterName
+          - !Base64
+            Fn::Sub: |
+              #!/bin/bash
+              echo "ECS_CLUSTER=${EcsClusterName}" >> /etc/ecs/ecs.config
+          - !Ref 'AWS::NoValue'
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda
+            Ebs:
+              VolumeSize: !Ref RootVolumeSizeGiB
+              VolumeType: gp3
+              DeleteOnTermination: true
+
+Outputs:
+  LaunchTemplateId:
+    Description: ID of the ECS on EC2 Nitro Sandbox Launch Template
+    Value: !Ref EcsNitroSandboxLaunchTemplate
+  LaunchTemplateName:
+    Description: Name of the ECS on EC2 Nitro Sandbox Launch Template
+    Value: !Ref LaunchTemplateName
+  AmiId:
+    Description: Published ECS on EC2 Nitro Sandbox AMI ID selected for this Region and architecture
+    Value: !FindInMap [RegionAmiMap, !Ref 'AWS::Region', !Ref Architecture]
+  InstanceType:
+    Description: EC2 instance type configured in the Launch Template
+    Value: !If
+      - UseDefaultInstanceType
+      - !FindInMap [DefaultInstanceTypeMap, !Ref Architecture, InstanceType]
+      - !Ref InstanceType
+  LaunchInstanceConsoleUrl:
+    Description: Open this URL in the EC2 Console to launch an instance from the template
+    Value: !Sub >-
+      https://${AWS::Region}.console.aws.amazon.com/ec2/home?region=${AWS::Region}#LaunchInstances:launchTemplateId=${EcsNitroSandboxLaunchTemplate}
