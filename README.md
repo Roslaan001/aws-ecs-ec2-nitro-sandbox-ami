@@ -10,43 +10,43 @@ For ordinary ECS on EC2, AWS already publishes and updates ECS-optimized AMIs. U
 
 ## Use a published AMI
 
-For `x86_64` (4 GiB default sandbox memory pool), select the AMI ID for your AWS Region. The image is public in 33 of the 34 enabled commercial AWS Regions. `me-south-1` is omitted because its EC2 endpoint timed out during publication.
+For `x86_64` and `arm64` (Graviton) with the 4 GiB default sandbox memory pool, select the AMI ID for your AWS Region. The image is public in 33 of the 34 enabled commercial AWS Regions. `me-south-1` is omitted because its EC2 endpoint timed out during publication.
 
-| AWS Region | ECS on EC2 x86_64 AMI |
-| --- | --- |
-| `af-south-1` | [`ami-0f4ee02e2d085504a`](releases/ecs-ec2-af-south-1-x86_64-20261208-1.json) |
-| `ap-east-1` | [`ami-01388d6be8394a332`](releases/ecs-ec2-ap-east-1-x86_64-20261208-1.json) |
-| `ap-east-2` | [`ami-0ae78e8c3c994b11c`](releases/ecs-ec2-ap-east-2-x86_64-20261208-1.json) |
-| `ap-northeast-1` | [`ami-0012e40e8f852c2bf`](releases/ecs-ec2-ap-northeast-1-x86_64-20261208-1.json) |
-| `ap-northeast-2` | [`ami-05dc075d29562e5fb`](releases/ecs-ec2-ap-northeast-2-x86_64-20261208-1.json) |
-| `ap-northeast-3` | [`ami-0935f3ebe2c032c14`](releases/ecs-ec2-ap-northeast-3-x86_64-20261208-1.json) |
-| `ap-south-1` | [`ami-00d1426eae64421a6`](releases/ecs-ec2-ap-south-1-x86_64-20261208-1.json) |
-| `ap-south-2` | [`ami-0f7ffae25211c71af`](releases/ecs-ec2-ap-south-2-x86_64-20261208-1.json) |
-| `ap-southeast-1` | [`ami-082b9bd14d76dae6e`](releases/ecs-ec2-ap-southeast-1-x86_64-20261208-1.json) |
-| `ap-southeast-2` | [`ami-04cde28a49a4ee4b1`](releases/ecs-ec2-ap-southeast-2-x86_64-20261208-1.json) |
-| `ap-southeast-3` | [`ami-0718b61c59ff3e3e4`](releases/ecs-ec2-ap-southeast-3-x86_64-20261208-1.json) |
-| `ap-southeast-4` | [`ami-02c2ebd62bf5d3ac5`](releases/ecs-ec2-ap-southeast-4-x86_64-20261208-1.json) |
-| `ap-southeast-5` | [`ami-0ca87ddfbf5f3ad7e`](releases/ecs-ec2-ap-southeast-5-x86_64-20261208-1.json) |
-| `ap-southeast-6` | [`ami-045fa7f007283d5de`](releases/ecs-ec2-ap-southeast-6-x86_64-20261208-1.json) |
-| `ap-southeast-7` | [`ami-0dab5e9e8a06a8099`](releases/ecs-ec2-ap-southeast-7-x86_64-20261208-1.json) |
-| `ca-central-1` | [`ami-0b6837d879b0aea09`](releases/ecs-ec2-ca-central-1-x86_64-20261208-1.json) |
-| `ca-west-1` | [`ami-077712e5f68ae30f4`](releases/ecs-ec2-ca-west-1-x86_64-20261208-1.json) |
-| `eu-central-1` | [`ami-05da1cef36f3d2678`](releases/ecs-ec2-eu-central-1-x86_64-20261208-1.json) |
-| `eu-central-2` | [`ami-08a852884d55af210`](releases/ecs-ec2-eu-central-2-x86_64-20261208-1.json) |
-| `eu-north-1` | [`ami-0e9b3d3e30fb4f8e9`](releases/ecs-ec2-eu-north-1-x86_64-20261208-1.json) |
-| `eu-south-1` | [`ami-03370149f45e1a096`](releases/ecs-ec2-eu-south-1-x86_64-20261208-1.json) |
-| `eu-south-2` | [`ami-047d328e92a9f52e7`](releases/ecs-ec2-eu-south-2-x86_64-20261208-1.json) |
-| `eu-west-1` | [`ami-07fbc305109997ccc`](releases/ecs-ec2-eu-west-1-x86_64-20261208-1.json) |
-| `eu-west-2` | [`ami-0df7bde2715d9183a`](releases/ecs-ec2-eu-west-2-x86_64-20261208-1.json) |
-| `eu-west-3` | [`ami-0ff0dfa7d302cc1ff`](releases/ecs-ec2-eu-west-3-x86_64-20261208-1.json) |
-| `il-central-1` | [`ami-041a23b0b313687d9`](releases/ecs-ec2-il-central-1-x86_64-20261208-1.json) |
-| `me-central-1` | [`ami-0ff6452fc8b9055cc`](releases/ecs-ec2-me-central-1-x86_64-20261208-1.json) |
-| `mx-central-1` | [`ami-02e2e26c225c69c2b`](releases/ecs-ec2-mx-central-1-x86_64-20261208-1.json) |
-| `sa-east-1` | [`ami-0ce3297871a785225`](releases/ecs-ec2-sa-east-1-x86_64-20261208-1.json) |
-| `us-east-1` | [`ami-0d71cebea46d4f603`](releases/ecs-ec2-us-east-1-x86_64-20261208-1.json) |
-| `us-east-2` | [`ami-075e9aeb8a62ba73c`](releases/ecs-ec2-us-east-2-x86_64-20261208-1.json) |
-| `us-west-1` | [`ami-0dfa2899ba1db84d6`](releases/ecs-ec2-us-west-1-x86_64-20261208-1.json) |
-| `us-west-2` | [`ami-0c5a236882db2161f`](releases/ecs-ec2-us-west-2-x86_64-20261208-1.json) |
+| AWS Region | ECS on EC2 x86_64 AMI | ECS on EC2 arm64 (Graviton) AMI |
+| --- | --- | --- |
+| `af-south-1` | [`ami-0f4ee02e2d085504a`](releases/ecs-ec2-af-south-1-x86_64-20261208-1.json) | [`ami-0acd3b0c6264bf4f5`](releases/ecs-ec2-af-south-1-arm64-20261209-1.json) |
+| `ap-east-1` | [`ami-01388d6be8394a332`](releases/ecs-ec2-ap-east-1-x86_64-20261208-1.json) | [`ami-051fe1303a573a9ab`](releases/ecs-ec2-ap-east-1-arm64-20261209-1.json) |
+| `ap-east-2` | [`ami-0ae78e8c3c994b11c`](releases/ecs-ec2-ap-east-2-x86_64-20261208-1.json) | [`ami-078fa646c71b8f222`](releases/ecs-ec2-ap-east-2-arm64-20261209-1.json) |
+| `ap-northeast-1` | [`ami-0012e40e8f852c2bf`](releases/ecs-ec2-ap-northeast-1-x86_64-20261208-1.json) | [`ami-0a5ec5f7e63cbe5d4`](releases/ecs-ec2-ap-northeast-1-arm64-20261209-1.json) |
+| `ap-northeast-2` | [`ami-05dc075d29562e5fb`](releases/ecs-ec2-ap-northeast-2-x86_64-20261208-1.json) | [`ami-0c585f564b92d4037`](releases/ecs-ec2-ap-northeast-2-arm64-20261209-1.json) |
+| `ap-northeast-3` | [`ami-0935f3ebe2c032c14`](releases/ecs-ec2-ap-northeast-3-x86_64-20261208-1.json) | [`ami-0e9ebd020a082a188`](releases/ecs-ec2-ap-northeast-3-arm64-20261209-1.json) |
+| `ap-south-1` | [`ami-00d1426eae64421a6`](releases/ecs-ec2-ap-south-1-x86_64-20261208-1.json) | [`ami-09964376cc5875ff0`](releases/ecs-ec2-ap-south-1-arm64-20261209-1.json) |
+| `ap-south-2` | [`ami-0f7ffae25211c71af`](releases/ecs-ec2-ap-south-2-x86_64-20261208-1.json) | [`ami-087efd7e14e0f48b5`](releases/ecs-ec2-ap-south-2-arm64-20261209-1.json) |
+| `ap-southeast-1` | [`ami-082b9bd14d76dae6e`](releases/ecs-ec2-ap-southeast-1-x86_64-20261208-1.json) | [`ami-01a14b6e8746e1a7d`](releases/ecs-ec2-ap-southeast-1-arm64-20261209-1.json) |
+| `ap-southeast-2` | [`ami-04cde28a49a4ee4b1`](releases/ecs-ec2-ap-southeast-2-x86_64-20261208-1.json) | [`ami-0ecd227599366d680`](releases/ecs-ec2-ap-southeast-2-arm64-20261209-1.json) |
+| `ap-southeast-3` | [`ami-0718b61c59ff3e3e4`](releases/ecs-ec2-ap-southeast-3-x86_64-20261208-1.json) | [`ami-0cc5b8aa7acbad1b7`](releases/ecs-ec2-ap-southeast-3-arm64-20261209-1.json) |
+| `ap-southeast-4` | [`ami-02c2ebd62bf5d3ac5`](releases/ecs-ec2-ap-southeast-4-x86_64-20261208-1.json) | [`ami-08f3e88bd18350880`](releases/ecs-ec2-ap-southeast-4-arm64-20261209-1.json) |
+| `ap-southeast-5` | [`ami-0ca87ddfbf5f3ad7e`](releases/ecs-ec2-ap-southeast-5-x86_64-20261208-1.json) | [`ami-0e770f794087b2e12`](releases/ecs-ec2-ap-southeast-5-arm64-20261209-1.json) |
+| `ap-southeast-6` | [`ami-045fa7f007283d5de`](releases/ecs-ec2-ap-southeast-6-x86_64-20261208-1.json) | [`ami-0967dc68121e13bef`](releases/ecs-ec2-ap-southeast-6-arm64-20261209-1.json) |
+| `ap-southeast-7` | [`ami-0dab5e9e8a06a8099`](releases/ecs-ec2-ap-southeast-7-x86_64-20261208-1.json) | [`ami-08671232abfe7cc5b`](releases/ecs-ec2-ap-southeast-7-arm64-20261209-1.json) |
+| `ca-central-1` | [`ami-0b6837d879b0aea09`](releases/ecs-ec2-ca-central-1-x86_64-20261208-1.json) | [`ami-016abf4717d99b6cc`](releases/ecs-ec2-ca-central-1-arm64-20261209-1.json) |
+| `ca-west-1` | [`ami-077712e5f68ae30f4`](releases/ecs-ec2-ca-west-1-x86_64-20261208-1.json) | [`ami-0809772e48e7a6504`](releases/ecs-ec2-ca-west-1-arm64-20261209-1.json) |
+| `eu-central-1` | [`ami-05da1cef36f3d2678`](releases/ecs-ec2-eu-central-1-x86_64-20261208-1.json) | [`ami-0d8093d8e4a166310`](releases/ecs-ec2-eu-central-1-arm64-20261209-1.json) |
+| `eu-central-2` | [`ami-08a852884d55af210`](releases/ecs-ec2-eu-central-2-x86_64-20261208-1.json) | [`ami-0b31259fa98fa788c`](releases/ecs-ec2-eu-central-2-arm64-20261209-1.json) |
+| `eu-north-1` | [`ami-0e9b3d3e30fb4f8e9`](releases/ecs-ec2-eu-north-1-x86_64-20261208-1.json) | [`ami-028b52cef5483f6ce`](releases/ecs-ec2-eu-north-1-arm64-20261209-1.json) |
+| `eu-south-1` | [`ami-03370149f45e1a096`](releases/ecs-ec2-eu-south-1-x86_64-20261208-1.json) | [`ami-082c2d1040e397b4f`](releases/ecs-ec2-eu-south-1-arm64-20261209-1.json) |
+| `eu-south-2` | [`ami-047d328e92a9f52e7`](releases/ecs-ec2-eu-south-2-x86_64-20261208-1.json) | [`ami-0c36e960ffe734e86`](releases/ecs-ec2-eu-south-2-arm64-20261209-1.json) |
+| `eu-west-1` | [`ami-07fbc305109997ccc`](releases/ecs-ec2-eu-west-1-x86_64-20261208-1.json) | [`ami-0b447e6663638d1e3`](releases/ecs-ec2-eu-west-1-arm64-20261209-1.json) |
+| `eu-west-2` | [`ami-0df7bde2715d9183a`](releases/ecs-ec2-eu-west-2-x86_64-20261208-1.json) | [`ami-0c9d531258c461a7f`](releases/ecs-ec2-eu-west-2-arm64-20261209-1.json) |
+| `eu-west-3` | [`ami-0ff0dfa7d302cc1ff`](releases/ecs-ec2-eu-west-3-x86_64-20261208-1.json) | [`ami-0f92a8fc08d381306`](releases/ecs-ec2-eu-west-3-arm64-20261209-1.json) |
+| `il-central-1` | [`ami-041a23b0b313687d9`](releases/ecs-ec2-il-central-1-x86_64-20261208-1.json) | [`ami-0ab2d1693613e43c0`](releases/ecs-ec2-il-central-1-arm64-20261209-1.json) |
+| `me-central-1` | [`ami-0ff6452fc8b9055cc`](releases/ecs-ec2-me-central-1-x86_64-20261208-1.json) | [`ami-0ca3d4f9dd2bf2516`](releases/ecs-ec2-me-central-1-arm64-20261209-1.json) |
+| `mx-central-1` | [`ami-02e2e26c225c69c2b`](releases/ecs-ec2-mx-central-1-x86_64-20261208-1.json) | [`ami-0ad858333e98b6b14`](releases/ecs-ec2-mx-central-1-arm64-20261209-1.json) |
+| `sa-east-1` | [`ami-0ce3297871a785225`](releases/ecs-ec2-sa-east-1-x86_64-20261208-1.json) | [`ami-0ec42b7cc82b7ddc1`](releases/ecs-ec2-sa-east-1-arm64-20261209-1.json) |
+| `us-east-1` | [`ami-0d71cebea46d4f603`](releases/ecs-ec2-us-east-1-x86_64-20261208-1.json) | [`ami-0ca721b014f4b38e8`](releases/ecs-ec2-us-east-1-arm64-20261209-1.json) |
+| `us-east-2` | [`ami-075e9aeb8a62ba73c`](releases/ecs-ec2-us-east-2-x86_64-20261208-1.json) | [`ami-06665c0049ed5a721`](releases/ecs-ec2-us-east-2-arm64-20261209-1.json) |
+| `us-west-1` | [`ami-0dfa2899ba1db84d6`](releases/ecs-ec2-us-west-1-x86_64-20261208-1.json) | [`ami-039fc6d348f74f4cd`](releases/ecs-ec2-us-west-1-arm64-20261209-1.json) |
+| `us-west-2` | [`ami-0c5a236882db2161f`](releases/ecs-ec2-us-west-2-x86_64-20261208-1.json) | [`ami-014f682133697d30a`](releases/ecs-ec2-us-west-2-arm64-20261209-1.json) |
 
 ### In the EC2 console
 

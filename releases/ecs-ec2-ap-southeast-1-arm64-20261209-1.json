@@ -1,0 +1,17 @@
+{
+  "variant": "ecs-ec2",
+  "region": "ap-southeast-1",
+  "architecture": "arm64",
+  "ami_version": "20261209-1",
+  "ami_id": "ami-01a14b6e8746e1a7d",
+  "ami_name": "Roslaan-ECS-EC2-Nitro-Sandbox-AL2023-arm64-20261209-1-copy-ami-0c9d531258c461a7f",
+  "source_ami_id": "ami-0e024180ca3353689",
+  "firecracker_version": "1.18.0",
+  "sandbox_memory_pool_gib": 4,
+  "public": true,
+  "encrypted": false,
+  "built_at": "2026-12-09T19:35:13Z",
+  "published_at": "2026-12-10T08:38:57Z",
+  "copied_from_region": "eu-west-2",
+  "copied_from_ami_id": "ami-0c9d531258c461a7f"
+}
